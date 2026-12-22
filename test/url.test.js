@@ -77,5 +77,11 @@ describe('Url', () => {
       const res = await request(app).get(`/${base58.encode(unusedId)}`).expect(302);
       assert.equal(new URL(res.headers.location).pathname, '/');
     });
+
+    it('returns 404 for a code with characters outside the alphabet', async () => {
+      for (const code of ['0', 'O', 'I', 'l', 'ab_c', 'ab-c', 'favicon.ico']) {
+        await request(app).get(`/${code}`).expect(404);
+      }
+    });
   });
 });

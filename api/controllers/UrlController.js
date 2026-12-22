@@ -54,8 +54,11 @@ function shorten(req, res, next) {
 }
 
 function decode(req, res, next) {
-  const base58ID = req.params.encodedId;
-  const id = base58.decode(base58ID);
+  const id = base58.decode(req.params.encodedId);
+  if (id === null) {
+    return res.status(404).json({ error: 'Invalid short code' });
+  }
+
   return Url.findOne({ where: { id } })
     .then((url) => {
       if (url) {
