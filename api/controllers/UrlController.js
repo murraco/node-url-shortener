@@ -2,6 +2,9 @@ const Url = require('../models/Url');
 const base58 = require('../helpers/base58');
 const { Sequelize } = require('../../config/sequelize');
 
+// Length of the longUrl column, in characters.
+const MAX_URL_LENGTH = 255;
+
 function getPublicBase(req) {
   const fromEnv = process.env.PUBLIC_URL || process.env.BASE_URL;
   if (fromEnv) {
@@ -28,6 +31,10 @@ function shorten(req, res, next) {
   const trimmed = longUrl.trim();
   if (!isValidHttpUrl(trimmed)) {
     return res.status(400).json({ error: 'URL must be a valid http or https URL' });
+  }
+
+  if ([...trimmed].length > MAX_URL_LENGTH) {
+    return res.status(400).json({ error: `URL must be at most ${MAX_URL_LENGTH} characters` });
   }
 
   const respondWith = (url) => {

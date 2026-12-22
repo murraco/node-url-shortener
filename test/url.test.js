@@ -63,6 +63,10 @@ describe('Url', () => {
       await shorten('ftp://example.com/file').expect(400);
       await shorten('not a url').expect(400);
     });
+
+    it('returns 400 when the URL does not fit in the database column', async () => {
+      await shorten(`https://example.com/${'a'.repeat(256)}`).expect(400);
+    });
   });
 
   describe('GET /:encodedId', () => {
