@@ -9,5 +9,10 @@ $('.btn-shorten').on('click', () => {
       $('#link').html(resultHTML);
       $('#link').hide().fadeIn('slow');
     },
+    error(xhr) {
+      const message = (xhr.responseJSON && xhr.responseJSON.error) || 'Something went wrong, try again';
+      $('#link').text(message);
+      $('#link').hide().fadeIn('slow');
+    },
   });
 });
