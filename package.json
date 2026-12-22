@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "express": "^5.2.1",
-    "mysql2": "^3.24.5",
+    "mysql2": "^3.27.0",
     "sequelize": "^6.37.8"
   },
   "devDependencies": {

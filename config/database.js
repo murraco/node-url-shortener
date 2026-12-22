@@ -10,6 +10,7 @@ function toSequelizeCli(mysql) {
     host: mysql.host,
     port: mysql.port,
     dialect: 'mysql',
+    dialectOptions: mysql.dialectOptions,
   };
 }
 

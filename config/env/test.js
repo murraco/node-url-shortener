@@ -5,5 +5,6 @@ module.exports = {
     database: process.env.DB_NAME || 'shortener_test',
     username: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD !== undefined ? process.env.DB_PASSWORD : 'root',
+    dialectOptions: { allowPublicKeyRetrieval: true },
   },
 };
