@@ -1,6 +1,8 @@
 process.env.NODE_ENV = 'test';
 
+const request = require('supertest');
 const { assert } = require('chai');
+const app = require('../config/express');
 const errorHandler = require('../config/middleware/errorHandler');
 
 function fakeResponse({ headersSent = false } = {}) {
@@ -20,6 +22,37 @@ function fakeResponse({ headersSent = false } = {}) {
 }
 
 describe('error handler', () => {
+  describe('client errors', () => {
+    it('answers 400 for a malformed percent escape in the path', async () => {
+      const res = await request(app).get('/%E0%A4%A').expect(400);
+      assert.deepEqual(res.body, { error: 'Bad Request' });
+    });
+
+    it('answers 400 for malformed JSON', async () => {
+      const res = await request(app)
+        .post('/api/shorten')
+        .set('Content-Type', 'application/json')
+        .send('{"url":')
+        .expect(400);
+      assert.deepEqual(res.body, { error: 'Bad Request' });
+    });
+
+    it('answers 413 for a body over the size limit', async () => {
+      const res = await request(app)
+        .post('/api/shorten')
+        .send({ url: `https://example.com/${'a'.repeat(200 * 1024)}` })
+        .expect(413);
+      assert.deepEqual(res.body, { error: 'Payload Too Large' });
+    });
+
+    it('reads the status from statusCode when status is missing', () => {
+      const res = fakeResponse();
+      errorHandler(Object.assign(new Error('nope'), { statusCode: 404 }), {}, res, () => {});
+      assert.equal(res.statusCode, 404);
+      assert.deepEqual(res.body, { error: 'Not Found' });
+    });
+  });
+
   describe('unexpected errors', () => {
     let logged;
     let consoleError;
@@ -39,6 +72,12 @@ describe('error handler', () => {
       errorHandler(new Error('connection lost'), {}, res, () => {});
       assert.equal(res.statusCode, 500);
       assert.deepEqual(res.body, { error: 'Internal server error' });
+    });
+
+    it('answers 500 when the status is not a client error', () => {
+      const res = fakeResponse();
+      errorHandler(Object.assign(new Error('bad gateway'), { status: 502 }), {}, res, () => {});
+      assert.equal(res.statusCode, 500);
     });
 
     it('logs the name, message and stack frames, never the error object', () => {
