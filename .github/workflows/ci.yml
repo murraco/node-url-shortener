@@ -18,8 +18,7 @@ jobs:
       matrix:
         node-version: ['24', '26']
 
-    # The suite talks to a real MySQL -- without this service every Sequelize test fails
-    # with SequelizeConnectionRefusedError, which is why this repo had no CI at all.
+    # The suite talks to a real MySQL; without this service every Sequelize test fails.
     services:
       mysql:
         image: mysql:8
@@ -36,8 +35,7 @@ jobs:
 
     env:
       NODE_ENV: test
-      # 127.0.0.1 rather than localhost: mysql2 resolves "localhost" to a unix socket
-      # that does not exist on the runner.
+      # 127.0.0.1 rather than localhost, so the connection does not depend on name resolution.
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
       DB_NAME: shortener_test
@@ -53,8 +51,7 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
 
-      # `npm ci` (not `npm install`) so a peer-dependency conflict fails the build
-      # instead of being silently resolved.
+      # `npm ci` installs exactly what package-lock.json lists and fails when it is out of date.
       - run: npm ci
 
       - run: npm run lint
