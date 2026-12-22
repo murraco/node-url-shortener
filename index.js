@@ -1,3 +1,6 @@
+// Must run before ./config/sequelize: the environment config is chosen when it loads.
+require('./config/load-env')();
+
 const { sequelize } = require('./config/sequelize');
 // Ensure models are registered before sync
 require('./api/models/Url');

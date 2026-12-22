@@ -1,3 +1,5 @@
+require('./load-env')();
+
 const development = require('./env/development');
 const test = require('./env/test');
 const production = require('./env/production');
