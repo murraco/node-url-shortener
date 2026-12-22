@@ -9,7 +9,8 @@ const app = require('./config/express');
 async function start() {
   await sequelize.authenticate();
 
-  if (process.env.NODE_ENV === 'development') {
+  // Same default as config/env: an unset NODE_ENV is development.
+  if ((process.env.NODE_ENV || 'development') === 'development') {
     await sequelize.sync();
   }
 
