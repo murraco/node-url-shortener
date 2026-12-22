@@ -45,6 +45,21 @@ describe('error handler', () => {
       assert.deepEqual(res.body, { error: 'Payload Too Large' });
     });
 
+    it('answers 400 for a malformed percent escape in a path with several segments', async () => {
+      const res = await request(app).get('/a/%E0%A4%A').expect(400);
+      assert.deepEqual(res.body, { error: 'Bad Request' });
+    });
+
+    it('answers 404 for a path that no route handles', async () => {
+      const res = await request(app).get('/a/b').expect(404);
+      assert.deepEqual(res.body, { error: 'Not Found' });
+    });
+
+    it('answers 404 for a method that a route does not handle', async () => {
+      const res = await request(app).put('/api/shorten').expect(404);
+      assert.deepEqual(res.body, { error: 'Not Found' });
+    });
+
     it('reads the status from statusCode when status is missing', () => {
       const res = fakeResponse();
       errorHandler(Object.assign(new Error('nope'), { statusCode: 404 }), {}, res, () => {});
