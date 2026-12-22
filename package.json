@@ -1,8 +1,16 @@
 {
-  "name": "url-shortener",
+  "name": "node-url-shortener",
   "version": "1.0.0",
-  "description": "Url Shortener",
-  "author": "Mauricio Urraco <mauriurraco@gmail.com>",
+  "description": "Base58 URL shortener built with Node.js, Express and Sequelize",
+  "author": "Mauricio Urraco",
+  "homepage": "https://github.com/murraco/node-url-shortener#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/murraco/node-url-shortener.git"
+  },
+  "bugs": {
+    "url": "https://github.com/murraco/node-url-shortener/issues"
+  },
   "license": "MIT",
   "main": "index.js",
   "engines": {
