@@ -49,6 +49,12 @@ describe('Url', () => {
       assert.notEqual(codeOf(second), codeOf(first));
     });
 
+    it('returns different codes for URLs that differ only in case', async () => {
+      const lower = await shorten('https://example.com/path').expect(201);
+      const mixed = await shorten('https://example.com/Path').expect(201);
+      assert.notEqual(codeOf(mixed), codeOf(lower));
+    });
+
     it('builds the link from PUBLIC_URL when it is set', async () => {
       process.env.PUBLIC_URL = 'https://short.example/';
       const res = await shorten(longUrl).expect(201);
@@ -74,6 +80,14 @@ describe('Url', () => {
       const code = codeOf(await shorten(longUrl).expect(201));
       const res = await request(app).get(`/${code}`).expect(302);
       assert.equal(res.headers.location, longUrl);
+    });
+
+    it('redirects each URL that differs only in case to its own target', async () => {
+      for (const url of ['https://example.com/path', 'https://example.com/Path']) {
+        const code = codeOf(await shorten(url).expect(201));
+        const res = await request(app).get(`/${code}`).expect(302);
+        assert.equal(res.headers.location, url);
+      }
     });
 
     it('redirects to the site root when the code is not stored', async () => {
