@@ -1,8 +1,6 @@
 require('./load-env')();
 
-const development = require('./env/development');
-const test = require('./env/test');
-const production = require('./env/production');
+const environments = ['development', 'test', 'production'];
 
 function toSequelizeCli(mysql) {
   return {
@@ -16,8 +14,12 @@ function toSequelizeCli(mysql) {
   };
 }
 
-module.exports = {
-  development: toSequelizeCli(development.mysql),
-  test: toSequelizeCli(test.mysql),
-  production: toSequelizeCli(production.mysql),
-};
+// Getters, so only the environment the CLI asks for is loaded: the production file
+// throws when its required variables are missing, which must not break a development run.
+module.exports = {};
+environments.forEach((name) => {
+  Object.defineProperty(module.exports, name, {
+    enumerable: true,
+    get: () => toSequelizeCli(require(`./env/${name}`).mysql),
+  });
+});

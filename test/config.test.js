@@ -33,3 +33,39 @@ describe('Database settings', () => {
     });
   });
 });
+
+describe('Production settings', () => {
+  const names = ['DB_USER', 'DB_PASSWORD'];
+  const modulePath = require.resolve('../config/env/production');
+  let saved;
+
+  const load = () => {
+    delete require.cache[modulePath];
+    return require(modulePath);
+  };
+
+  beforeEach(() => {
+    saved = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+    process.env.DB_USER = 'app';
+    process.env.DB_PASSWORD = 'database-password';
+  });
+
+  afterEach(() => {
+    names.forEach((name) => {
+      if (saved[name] === undefined) {
+        delete process.env[name];
+      } else {
+        process.env[name] = saved[name];
+      }
+    });
+    delete require.cache[modulePath];
+  });
+
+  names.forEach((name) => {
+    it(`refuses to start without ${name}`, () => {
+      delete process.env[name];
+
+      assert.throws(load, `Missing required environment variable ${name}`);
+    });
+  });
+});
