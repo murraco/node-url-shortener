@@ -1,3 +1,4 @@
+// The suite drops and recreates its tables, so it uses its own database.
 module.exports = {
   mysql: {
     host: process.env.DB_HOST || 'localhost',
