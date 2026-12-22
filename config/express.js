@@ -8,7 +8,7 @@ const httpError = (status) => Object.assign(new Error(STATUS_CODES[status]), { s
 
 const app = express();
 
-if (process.env.TRUST_PROXY === 'true' || process.env.TRUST_PROXY === '1') {
+if (process.env.TRUST_PROXY === 'true') {
   app.set('trust proxy', 1);
 }
 
