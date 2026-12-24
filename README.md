@@ -72,7 +72,7 @@ node-url-shortener/
 ├── seeders/              # empty, for Sequelize CLI
 ├── test/                 # Mocha tests, run against MySQL
 ├── view/                 # index.html, css/styles.css, javascript/shorten.js
-├── .github/              # CI workflow and Dependabot
+├── .github/              # CI workflow
 ├── .env.example          # template for local configuration
 ├── .sequelizerc          # Sequelize CLI paths
 ├── eslint.config.js
